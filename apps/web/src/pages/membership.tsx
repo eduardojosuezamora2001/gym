@@ -101,6 +101,12 @@ function MembershipContent({
             </CardHeader>
             <CardContent>
               <StatusBadge status={membership.estado} />
+              {membership.estado === "pendiente" ? (
+                <p>
+                  Tu plan se activará el {formatDate(membership.inicio)}. Hasta
+                  entonces, este plan no permite la entrada.
+                </p>
+              ) : null}
             </CardContent>
           </Card>
           <Card>

@@ -26,6 +26,7 @@ export type Member = {
   nombre_completo: string
   membresia_id: string | null
   plan_titulo: string | null
+  inicio: string | null
   estado: MembershipStatus
   vence: string | null
   dias_restantes: number | null
@@ -65,7 +66,7 @@ export type Payment = {
   metodo: "efectivo" | "sinpe" | "tarjeta"
   fecha: string
   registrado_por: string
-  pagador_id: string
+  pagador_id: string | null
 }
 export type Entry = {
   id: string

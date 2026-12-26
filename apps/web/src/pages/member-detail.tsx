@@ -247,6 +247,9 @@ export default function MemberDetailPage() {
           </CardHeader>
           <CardContent>
             <StatusBadge status={member.estado} />
+            {member.estado === "pendiente" ? (
+              <p>El plan está en espera hasta el {formatDate(member.inicio)}.</p>
+            ) : null}
             <p>Vencimiento: {formatDate(member.vence)}</p>
             <p>Días restantes: {member.dias_restantes ?? "—"}</p>
             <Button render={<Link to="/entrada" />} nativeButton={false}>

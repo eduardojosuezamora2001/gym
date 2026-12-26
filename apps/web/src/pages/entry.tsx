@@ -17,7 +17,13 @@ import { Message, StatusBadge, LoadingList } from "@/components/shared/feedback"
 import { action, getPage } from "@/services/api"
 import { useRequest } from "@/hooks/use-request"
 import type { Member, Plan } from "@/types/domain"
-import { crc, formatDate, paymentOptions, statusOptions } from "@/lib/format"
+import {
+  crc,
+  formatDate,
+  paymentOptions,
+  statusOptions,
+  today,
+} from "@/lib/format"
 const searchFilters = [
   {
     key: "q",
@@ -50,7 +56,9 @@ function MemberRow({
           {member.codigo} · {member.correo ?? member.telefono}
         </p>
         <p className="text-sm text-muted-foreground">
-          Vence: {formatDate(member.vence)}
+          {member.estado === "pendiente"
+            ? `Inicio previsto: ${formatDate(member.inicio)}`
+            : `Vence: ${formatDate(member.vence)}`}
         </p>
         {result ? <p className="text-xs">{result}</p> : null}
       </div>
@@ -75,10 +83,10 @@ function MemberRow({
         </Button>
         <Button
           size="sm"
-          variant={selected ? "secondary" : "default"}
+          variant={selected ? "secondary" : "success"}
           onClick={onToggle}
         >
-          {selected ? "Quitar" : "Agregar al cobro"}
+          {selected ? "Quitar" : "Agregar al plan"}
         </Button>
       </div>
     </div>
@@ -91,7 +99,7 @@ export default function EntryPage() {
     invitationError: string | null
   } | null>(null)
   const [selected, setSelected] = useState<Member[]>([])
-  const [payer, setPayer] = useState("")
+  const [receipt, setReceipt] = useState("")
   const [planId, setPlanId] = useState("")
   const [method, setMethod] = useState("efectivo")
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
@@ -100,6 +108,17 @@ export default function EntryPage() {
     "active-plans"
   )
   const plan = plans.data?.items.find((p) => p.id === planId)
+  const memberIds = selected.map((member) => member.id)
+  const preview = useRequest(
+    (signal) =>
+      memberIds.length
+        ? action<string>("renewalStart", { miembros: memberIds }, signal)
+        : Promise.resolve(null),
+    memberIds.join(",")
+  )
+  const start = preview.data
+  const shared = (plan?.cantidad_personas ?? selected.length) > 1
+
   function toggle(member: Member) {
     setSelected((previous) =>
       previous.some((p) => p.id === member.id)
@@ -107,8 +126,7 @@ export default function EntryPage() {
         : [...previous, member]
     )
     setRequestId(crypto.randomUUID())
-    if (!payer) setPayer(member.id)
-    else if (payer === member.id) setPayer("")
+    setReceipt("")
   }
   return (
     <Page
@@ -141,7 +159,7 @@ export default function EntryPage() {
               Renovar plan
             </CardTitle>
             <CardDescription>
-              El pago se activa al confirmar su recepción.
+              Revisa la fecha de inicio antes de confirmar el pago.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -152,24 +170,30 @@ export default function EntryPage() {
             ) : null}
             <ActionForm
               submitLabel="Confirmar pago recibido"
-              success="Pago registrado y membresía activada."
+              success=""
+              submitDisabled={
+                !start || selected.length !== plan?.cantidad_personas
+              }
               onSubmit={async () => {
                 if (!plan) throw new Error("Selecciona un plan")
                 if (selected.length !== plan.cantidad_personas)
                   throw new Error(
                     `Selecciona ${plan.cantidad_personas} persona(s)`
                   )
-                if (!selected.some((m) => m.id === payer))
-                  throw new Error("Selecciona quién realiza el pago")
-                await action("charge", {
+                if (!start) throw new Error("Espera a que se calcule el inicio")
+                const confirmed = await action<string>("charge", {
                   plan_id: plan.id,
-                  miembros: selected.map((m) => m.id),
-                  pagador_id: payer,
+                  miembros: memberIds,
+                  inicio: start,
                   metodo: method,
                   request_id: requestId,
                 })
                 setSelected([])
-                setPayer("")
+                setReceipt(
+                  confirmed > today()
+                    ? `Pago registrado. El plan queda en espera hasta el ${formatDate(confirmed)}.`
+                    : "Pago registrado. El plan comienza hoy."
+                )
                 setRequestId(crypto.randomUUID())
                 setRevision((v) => v + 1)
               }}
@@ -186,6 +210,7 @@ export default function EntryPage() {
                 value={planId}
                 onChange={(e) => {
                   setPlanId(e.target.value)
+                  setReceipt("")
                   setRequestId(crypto.randomUUID())
                 }}
                 required
@@ -206,22 +231,25 @@ export default function EntryPage() {
                   </Badge>
                 ))}
               </div>
-              <SelectField
-                label="Persona que paga"
-                value={payer}
-                onChange={(e) => {
-                  setPayer(e.target.value)
-                  setRequestId(crypto.randomUUID())
-                }}
-                options={[
-                  { value: "", label: "Seleccionar pagador" },
-                  ...selected.map((p) => ({
-                    value: p.id,
-                    label: p.nombre_completo ?? p.nombre,
-                  })),
-                ]}
-                required
-              />
+              {receipt ? <Message>{receipt}</Message> : null}
+              {preview.error ? <Message error>{preview.error}</Message> : null}
+              {selected.length > 0 && preview.loading ? (
+                <p>Calculando fecha de inicio…</p>
+              ) : null}
+              {start && start > today() ? (
+                <Message>
+                  <strong>Inicio previsto el {formatDate(start)}</strong>
+                  <p>
+                    {shared
+                      ? "El plan compartido se activará para todos al vencer la última membresía vigente. Quien no tenga un plan activo deberá esperar hasta esa fecha para ingresar."
+                      : "El nuevo plan se activará cuando venza la membresía actual."}
+                  </p>
+                  <p>
+                    Los días del nuevo plan se cuentan a partir de su
+                    activación.
+                  </p>
+                </Message>
+              ) : null}
               <SelectField
                 label="Método de pago"
                 options={paymentOptions}

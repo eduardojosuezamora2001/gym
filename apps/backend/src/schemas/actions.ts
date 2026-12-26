@@ -34,10 +34,11 @@ export const schemas = {
     correo: z.email(),
     rol: z.enum(roles).exclude(["miembro"]),
   }),
+  renewalStart: z.object({ miembros: z.array(id).min(1).max(100) }),
   charge: z.object({
     plan_id: id,
     miembros: z.array(id).min(1).max(100),
-    pagador_id: id,
+    inicio: z.iso.date(),
     metodo: method,
     request_id: id,
   }),

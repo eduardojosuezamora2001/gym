@@ -143,6 +143,38 @@ do $$ begin
  exception when insufficient_privilege then null; end;
 end $$;
 
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$
+declare
+  couple uuid := 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
+  single_plan uuid := 'aaaaaaaa-2222-4222-8222-aaaaaaaaaaaa';
+  a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  b uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  c uuid := 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  d uuid := 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  expected date := gym_private.today()+5;
+  paid date;
+begin
+  if public.inicio_renovacion(array[c,d])<>expected then raise exception 'Wrong start for active + expired'; end if;
+  begin
+    perform public.renovar_plan(couple,array[c,d],'efectivo',gen_random_uuid(),expected-1);
+    raise exception 'Accepted obsolete start' using errcode='P9999';
+  exception when raise_exception then null; end;
+  paid:=public.renovar_plan(couple,array[c,d],'efectivo',gen_random_uuid(),expected);
+  if paid<>expected or (public.chequear_entrada('000004')->>'permitida')::boolean or
+     not (public.chequear_entrada('000003')->>'permitida')::boolean then raise exception 'Early shared entry'; end if;
+  if (select estado from public.v_miembros where id=d)<>'pendiente' then raise exception 'Waiting member status failed'; end if;
+  if exists(select 1 from public.pagos p join public.membresias m on m.id=p.membresia_id where m.plan_id=couple and p.pagador_id is not null) then raise exception 'Unexpected group payer'; end if;
+
+  -- Split an existing pair, then regroup with two different expiration dates.
+  update public.planes set activo=true where id=single_plan;
+  perform public.renovar_plan(single_plan,array[a],'efectivo',gen_random_uuid(),gym_private.today()+90);
+  perform public.renovar_plan(single_plan,array[b],'efectivo',gen_random_uuid(),gym_private.today()+90);
+  perform public.renovar_plan(single_plan,array[b],'efectivo',gen_random_uuid(),gym_private.today()+98);
+  if public.inicio_renovacion(array[a,b])<>gym_private.today()+106 then raise exception 'Latest expiry not used'; end if;
+  paid:=public.renovar_plan(couple,array[b,a],'efectivo',gen_random_uuid(),gym_private.today()+106);
+  if paid<>gym_private.today()+106 then raise exception 'Shared period mismatch'; end if;
+end $$;
 reset role;
 rollback;
 select 'passed' as gym_transaction_and_rls_tests;

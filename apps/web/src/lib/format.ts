@@ -41,7 +41,7 @@ export const statusLabels: Record<MembershipStatus, string> = {
   por_vencer: "Por vencer",
   vencida: "Vencida",
   congelada: "Congelada",
-  pendiente: "Pendiente",
+  pendiente: "En espera",
   sin_membresia: "Sin membresía",
 }
 export const statusOptions = Object.entries(statusLabels).map(

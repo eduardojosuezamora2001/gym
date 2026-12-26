@@ -42,6 +42,6 @@ app.onError((error, c) => {
 })
 
 export default {
-  port: Number(Bun.env.PORT ?? 3000),
+  port: Number(process.env.PORT ?? 3000),
   fetch: app.fetch,
 }

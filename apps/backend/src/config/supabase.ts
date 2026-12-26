@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
-const url = Bun.env.SUPABASE_URL
-const key = Bun.env.SUPABASE_PUBLISHABLE_KEY
+const url = process.env.SUPABASE_URL
+const key = process.env.SUPABASE_PUBLISHABLE_KEY
 if (!url || !key)
   throw new Error("Configura SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY")
 const options = {
@@ -18,11 +18,11 @@ export function userDb(token: string) {
   })
 }
 export function adminDb() {
-  const secret = Bun.env.SUPABASE_SECRET_KEY
+  const secret = process.env.SUPABASE_SECRET_KEY
   if (!secret)
     throw new Error(
       "Falta SUPABASE_SECRET_KEY en el servidor para enviar invitaciones"
     )
   return createClient(url!, secret, options)
 }
-export const clientUrl = Bun.env.WEB_URL ?? "http://localhost:5173"
+export const clientUrl = process.env.WEB_URL ?? "http://localhost:5173"

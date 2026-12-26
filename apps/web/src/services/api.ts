@@ -25,11 +25,9 @@ async function request<T>(
       ...options.headers,
     },
   })
-  const data = await response
-    .json()
-    .catch(() => ({
-      message: "No se recibió una respuesta válida del servidor",
-    }))
+  const data = await response.json().catch(() => ({
+    message: "No se recibió una respuesta válida del servidor",
+  }))
   if (!response.ok)
     throw new ApiError(data.message || "Error de conexión", response.status)
   return data as T
@@ -52,8 +50,13 @@ export function getPage<T>(
   })
   return request<PageResult<T>>(`/data/${resource}?${params}`, { signal })
 }
-export function action<T = unknown>(name: string, body: unknown) {
+export function action<T = unknown>(
+  name: string,
+  body: unknown,
+  signal?: AbortSignal
+) {
   return request<T>(`/actions/${name}`, {
+    signal,
     method: "POST",
     body: JSON.stringify(body),
   })

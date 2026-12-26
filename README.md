@@ -81,7 +81,7 @@ bunx --bun shadcn@latest add nombre-del-componente -c apps/web
 - Los cobros, registros de entrada, congelamientos, cierres y rutinas emplean operaciones transaccionales. El cobro tiene un identificador de solicitud para evitar registros duplicados al reintentar.
 - Los vencimientos se calculan con fechas de Costa Rica. El día de vencimiento es el primer día sin acceso.
 - Las membresías mensuales, de parejas y de grupo tienen una duración inicial de 30 días. Se consideran próximas a vencer durante los últimos cinco días.
-- La renovación anticipada se encola tras el vencimiento efectivo de la membresía anterior. Un plan compartido se puede renovar anticipadamente con las mismas personas. Los días de cierre y congelamiento que coinciden se computan una vez.
+- Cada renovación empieza cuando vence el último período pagado de sus integrantes. El plan compartido espera a todos y conserva su duración completa. Durante la espera, solo puede ingresar quien tenga cobertura vigente. Los días de cierre y congelamiento que coinciden se computan una vez.
 - El segundo apellido es obligatorio según el borrador del planeamiento. Los datos físicos se guardan por separado con permisos de lectura restringidos al miembro y su entrenador.
 
 Revisa el [planeamiento](docs/planning.md) para los requisitos RF01–RF35.

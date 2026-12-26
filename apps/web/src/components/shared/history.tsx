@@ -88,7 +88,8 @@ export function PaymentHistory({
         {
           key: "pagador",
           header: "Pagador",
-          cell: (p) => p.pagador_nombre ?? "—",
+          cell: (p) =>
+            p.pagador_id ? (p.pagador_nombre ?? "—") : "Plan compartido",
         },
         {
           key: "registrado",

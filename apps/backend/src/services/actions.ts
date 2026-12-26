@@ -56,13 +56,18 @@ export async function runAction(
       const p = schemas.inviteStaff.parse(body)
       return inviteAccount(p.correo, p.nombre, p.rol)
     }
+    case "renewalStart":
+      requireRole(account, staff)
+      return rpc(db, "inicio_renovacion", {
+        p_members: schemas.renewalStart.parse(body).miembros,
+      })
     case "charge": {
       requireRole(account, staff)
       const p = schemas.charge.parse(body)
-      return rpc(db, "confirmar_pago", {
+      return rpc(db, "renovar_plan", {
         p_plan: p.plan_id,
         p_members: p.miembros,
-        p_payer: p.pagador_id,
+        p_start: p.inicio,
         p_method: p.metodo,
         p_request: p.request_id,
       })

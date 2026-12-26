@@ -34,7 +34,10 @@ export function ClientList() {
               {m.codigo} · {m.correo ?? m.telefono}
             </p>
             <p className="text-sm text-muted-foreground">
-              {m.plan_titulo ?? "Sin plan"} · Vence {formatDate(m.vence)}
+              {m.plan_titulo ?? "Sin plan"} ·{" "}
+              {m.estado === "pendiente"
+                ? `Inicio previsto el ${formatDate(m.inicio)}`
+                : `Vence ${formatDate(m.vence)}`}
             </p>
           </div>
           <div className="flex items-center gap-3">
