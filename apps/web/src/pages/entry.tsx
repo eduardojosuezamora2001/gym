@@ -41,10 +41,12 @@ const searchFilters = [
 function MemberRow({
   member,
   selected,
+  canAdd,
   onToggle,
 }: {
   member: Member
   selected: boolean
+  canAdd: boolean
   onToggle: () => void
 }) {
   const [result, setResult] = useState("")
@@ -84,6 +86,7 @@ function MemberRow({
         <Button
           size="sm"
           variant={selected ? "secondary" : "success"}
+          disabled={!selected && !canAdd}
           onClick={onToggle}
         >
           {selected ? "Quitar" : "Agregar al plan"}
@@ -108,6 +111,8 @@ export default function EntryPage() {
     "active-plans"
   )
   const plan = plans.data?.items.find((p) => p.id === planId)
+  const capacity = plan?.cantidad_personas ?? 0
+  const canAdd = selected.length < capacity
   const memberIds = selected.map((member) => member.id)
   const preview = useRequest(
     (signal) =>
@@ -117,13 +122,26 @@ export default function EntryPage() {
     memberIds.join(",")
   )
   const start = preview.data
-  const shared = (plan?.cantidad_personas ?? selected.length) > 1
+  const shared = capacity > 1
+
+  function changePlan(id: string) {
+    const limit =
+      plans.data?.items.find((p) => p.id === id)?.cantidad_personas ?? 0
+    setPlanId(id)
+    setSelected((members) =>
+      members.length > limit ? members.slice(0, limit) : members
+    )
+    setReceipt("")
+    setRequestId(crypto.randomUUID())
+  }
 
   function toggle(member: Member) {
     setSelected((previous) =>
       previous.some((p) => p.id === member.id)
         ? previous.filter((p) => p.id !== member.id)
-        : [...previous, member]
+        : previous.length < capacity
+          ? [...previous, member]
+          : previous
     )
     setRequestId(crypto.randomUUID())
     setReceipt("")
@@ -149,6 +167,7 @@ export default function EntryPage() {
             <MemberRow
               member={m}
               selected={selected.some((p) => p.id === m.id)}
+              canAdd={canAdd}
               onToggle={() => toggle(m)}
             />
           )}
@@ -159,7 +178,11 @@ export default function EntryPage() {
               Renovar plan
             </CardTitle>
             <CardDescription>
-              Revisa la fecha de inicio antes de confirmar el pago.
+              {!plan
+                ? "Elige un plan para agregar personas."
+                : canAdd
+                  ? "Agrega las personas que usarán el plan."
+                  : "Cupo completo. Para cambiar a alguien, quítalo primero."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -171,9 +194,7 @@ export default function EntryPage() {
             <ActionForm
               submitLabel="Confirmar pago recibido"
               success=""
-              submitDisabled={
-                !start || selected.length !== plan?.cantidad_personas
-              }
+              submitDisabled={!start || selected.length !== capacity}
               onSubmit={async () => {
                 if (!plan) throw new Error("Selecciona un plan")
                 if (selected.length !== plan.cantidad_personas)
@@ -208,11 +229,7 @@ export default function EntryPage() {
                   })),
                 ]}
                 value={planId}
-                onChange={(e) => {
-                  setPlanId(e.target.value)
-                  setReceipt("")
-                  setRequestId(crypto.randomUUID())
-                }}
+                onChange={(e) => changePlan(e.target.value)}
                 required
               />
               <div className="flex flex-wrap gap-2">
@@ -262,7 +279,8 @@ export default function EntryPage() {
               {plan ? (
                 <div className="flex items-center justify-between gap-3 rounded-lg bg-muted p-3">
                   <span>
-                    {selected.length}/{plan.cantidad_personas} personas
+                    {selected.length}/{capacity}{" "}
+                    {capacity === 1 ? "persona" : "personas"}
                   </span>
                   <strong className="font-heading text-3xl">
                     {crc(plan.precio)}
