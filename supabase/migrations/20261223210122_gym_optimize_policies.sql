@@ -1,0 +1,22 @@
+-- Write policies are operation-specific to avoid redundantly evaluating read policies.
+drop policy planes_write on public.planes;
+create policy planes_insert on public.planes for insert to authenticated with check ((select gym_private.role())='administrador');
+create policy planes_update on public.planes for update to authenticated using ((select gym_private.role())='administrador') with check ((select gym_private.role())='administrador');
+drop policy entrenador_plan_write on public.planes_entrenador;
+create policy entrenador_plan_insert on public.planes_entrenador for insert to authenticated with check (gym_private.own_trainer(entrenador_id));
+create policy entrenador_plan_update on public.planes_entrenador for update to authenticated using (gym_private.own_trainer(entrenador_id)) with check (gym_private.own_trainer(entrenador_id));
+create policy entrenador_plan_delete on public.planes_entrenador for delete to authenticated using (gym_private.own_trainer(entrenador_id));
+drop policy fisico_write on public.perfiles_fisicos;
+create policy fisico_insert on public.perfiles_fisicos for insert to authenticated with check (gym_private.own_member(miembro_id) and (select gym_private.role())='miembro');
+create policy fisico_update on public.perfiles_fisicos for update to authenticated using (gym_private.own_member(miembro_id) and (select gym_private.role())='miembro') with check (gym_private.own_member(miembro_id) and (select gym_private.role())='miembro');
+drop policy mediciones_write on public.mediciones;
+create policy mediciones_insert on public.mediciones for insert to authenticated with check (gym_private.own_member(miembro_id) and (select gym_private.role())='miembro' and fecha <= gym_private.today());
+create policy mediciones_update on public.mediciones for update to authenticated using (gym_private.own_member(miembro_id) and (select gym_private.role())='miembro') with check (gym_private.own_member(miembro_id) and (select gym_private.role())='miembro' and fecha <= gym_private.today());
+drop policy horarios_write on public.horarios;
+create policy horarios_insert on public.horarios for insert to authenticated with check ((select gym_private.role())='administrador');
+create policy horarios_update on public.horarios for update to authenticated using ((select gym_private.role())='administrador') with check ((select gym_private.role())='administrador');
+create policy horarios_delete on public.horarios for delete to authenticated using ((select gym_private.role())='administrador');
+drop policy feriados_write on public.feriados;
+create policy feriados_insert on public.feriados for insert to authenticated with check ((select gym_private.role())='administrador');
+create policy feriados_update on public.feriados for update to authenticated using ((select gym_private.role())='administrador') with check ((select gym_private.role())='administrador');
+create policy feriados_delete on public.feriados for delete to authenticated using ((select gym_private.role())='administrador');

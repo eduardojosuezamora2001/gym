@@ -2,12 +2,18 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import "@workspace/ui/globals.css"
+import "@fontsource/barlow/400.css"
+import "@fontsource/barlow/500.css"
+import "@fontsource/barlow/600.css"
+import "@fontsource/barlow/700.css"
+import "@fontsource/barlow-condensed/600.css"
+import "@fontsource/barlow-condensed/700.css"
 import { App } from "./App.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider>
+    <ThemeProvider defaultTheme="dark">
       <App />
     </ThemeProvider>
   </StrictMode>
