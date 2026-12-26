@@ -12,6 +12,7 @@ export function ActionForm({
   success = "Guardado correctamente",
   className,
   resetOnSuccess = false,
+  submitDisabled = false,
 }: {
   children: ReactNode
   onSubmit: (data: FormData) => Promise<void>
@@ -19,6 +20,7 @@ export function ActionForm({
   success?: string
   className?: string
   resetOnSuccess?: boolean
+  submitDisabled?: boolean
 }) {
   const [pending, setPending] = useState(false)
   const busy = useRef(false)
@@ -28,7 +30,7 @@ export function ActionForm({
   } | null>(null)
   async function handle(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy.current) return
+    if (busy.current || submitDisabled) return
     busy.current = true
     const form = event.currentTarget
     setPending(true)
@@ -51,7 +53,7 @@ export function ActionForm({
         {notice ? (
           <Message error={notice.error}>{notice.message}</Message>
         ) : null}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || submitDisabled}>
           {pending ? <Spinner data-icon="inline-start" /> : null}
           {submitLabel}
         </Button>
