@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "design/gym-portfolio/portfolio.css"
+        ],
+        "createdAt": "2026-12-28T21:47:02.282Z",
+        "reason": "La maqueta de DevTube conserva Inter, la fuente del portfolio original."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "design/gym-portfolio/index.html"
+        ],
+        "createdAt": "2026-12-28T21:47:06.280Z",
+        "reason": "La ficha de DevTube usa la tipografía del portfolio original."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "design/gym-portfolio/portfolio.css"
+        ],
+        "createdAt": "2026-12-28T21:47:14.694Z",
+        "reason": "Los dos bordes transparentes de .logo i:after dibujan el triángulo de reproducción del logotipo de DevTube."
+      }
+    ]
+  }
+}
