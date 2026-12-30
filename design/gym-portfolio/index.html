@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Force Gym · DevTube</title>
+    <link rel="stylesheet" href="portfolio.css" />
+    <script src="portfolio.js" defer></script>
+  </head>
+  <body>
+    <header class="bar">
+      <button
+        id="menu"
+        aria-label="Mostrar u ocultar menú"
+        aria-controls="sidebar"
+        data-icon="menu"
+      ></button>
+      <a href="#proyectos" class="logo"><i></i>DevTube<sup>portfolio</sup></a>
+      <form role="search">
+        <input
+          type="search"
+          placeholder="Buscar proyectos, tecnologías…"
+          aria-label="Buscar proyectos y tecnologías"
+        />
+        <button aria-label="Buscar" data-icon="search"></button>
+      </form>
+      <button
+        id="theme"
+        title="Cambiar tema"
+        aria-label="Cambiar tema"
+        data-icon="sun"
+      ></button>
+      <a class="avatar" href="#autor" aria-label="Alex Rivera">AR</a>
+    </header>
+    <button id="shade" aria-label="Cerrar menú"></button>
+    <aside id="sidebar">
+      <nav>
+        <a href="#force-gym" data-icon="home">Inicio</a>
+        <a class="selected" href="#proyectos" data-icon="folder">Proyectos</a>
+        <a href="#demo" data-icon="play">Demo interactiva</a>
+        <a href="#acerca" data-icon="page">Sobre el proyecto</a>
+        <a href="#tecnologias" data-icon="code">Tecnologías</a>
+        <hr />
+        <strong>Conectemos</strong>
+        <a data-repo target="_blank" rel="noopener" data-icon="github"
+          >GitHub</a
+        >
+        <a
+          href="https://github.com/eduardojosuezamora2001"
+          target="_blank"
+          rel="noopener"
+          data-icon="user"
+          >Perfil de GitHub</a
+        >
+      </nav>
+      <footer>
+        <div>
+          <i data-icon="play"></i
+          ><strong>Cada proyecto, una historia.</strong>Diseñado y construido
+          con React.
+        </div>
+        © 2026 Alex Rivera<br />Portfolio de ejemplo
+      </footer>
+    </aside>
+    <main>
+      <section id="project">
+        <a class="back" href="#proyectos" data-icon="back"
+          >Todos los proyectos</a
+        >
+        <div id="demo">
+          <iframe
+            title="Force Gym, demostración interactiva"
+            src="./force-gym.html"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div id="poster" hidden></div>
+        <div class="heading">
+          <div>
+            <div class="meta" id="meta"></div>
+            <h1>Force Gym</h1>
+          </div>
+          <div class="actions">
+            <a
+              class="action"
+              data-icon="github"
+              data-repo
+              target="_blank"
+              rel="noopener"
+              >Ver código</a
+            >
+            <button class="action" id="share" data-icon="share">
+              Compartir
+            </button>
+          </div>
+        </div>
+        <p id="summary"></p>
+        <div id="tecnologias"></div>
+        <div id="autor">
+          <span class="avatar">AR</span>
+          <div>
+            <strong>Alex Rivera</strong><small>Desarrollador frontend</small>
+          </div>
+        </div>
+        <article id="acerca">
+          <h2>Acerca del proyecto</h2>
+          <p id="about"></p>
+          <div id="story">
+            <h2>El desafío</h2>
+            <p>
+              En recepción, cada persona necesita saber en segundos si puede
+              entrar. La respuesta depende de su fecha de vencimiento, las
+              pausas del plan y las renovaciones que ya pagó.
+            </p>
+            <h2>La solución</h2>
+            <p>
+              El chequeo por código muestra si se permite la entrada y explica
+              el motivo. Desde el resultado, recepción puede abrir la ficha,
+              revisar los últimos pagos y consultar las entradas anteriores.
+            </p>
+            <h2>Renovaciones en pareja</h2>
+            <p>
+              Si dos personas tienen fechas de vencimiento distintas, el plan
+              compartido comienza cuando vence la última membresía. Así, ambas
+              aprovechan los días que ya pagaron y empiezan juntas.
+            </p>
+          </div>
+        </article>
+      </section>
+      <section id="gallery" hidden>
+        <h1>Proyectos</h1>
+        <p>
+          Ideas que se convierten en interfaces. Explora el proceso detrás de
+          cada proyecto.
+        </p>
+        <div class="filters">
+          <div id="categories"></div>
+          <select aria-label="Tecnología">
+            <option value="">Tecnología</option>
+          </select>
+          <button id="sort" data-icon="sort">
+            <span>Destacados primero</span>
+          </button>
+        </div>
+        <div class="meta" id="count" aria-live="polite"></div>
+        <div id="grid"></div>
+      </section>
+    </main>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
